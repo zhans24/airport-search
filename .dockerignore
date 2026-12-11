@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+bootstrap/cache/*.php
+storage/logs/*
+storage/app/private/*
+storage/framework/cache/data/*
+storage/framework/views/*
+database/*.sqlite
+tests
+public/frankenphp-worker.php

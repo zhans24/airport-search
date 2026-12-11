@@ -1,0 +1,152 @@
+/* Ночной рейс (по умолчанию) и дневной. Акцентный цвет — только у найденного. */
+:root {
+    --page: #0b0d14;
+    --card: #141823;
+    --raised: #1f2533;
+    --line: rgb(238 240 245 / .1);
+    --text: #eef0f5;
+    --second: #a3a9b8;
+    --muted: #868fa3;
+    --accent: #ffc94a;
+    --paper: #efe9de;
+    --paper-ink: #1f1b16;
+    --paper-second: #5e554a;
+    --dot: rgb(214 220 236 / .64);
+    --dot-dim: rgb(186 196 220 / .5);
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    color-scheme: dark;
+}
+
+[data-theme="light"] {
+    --page: #f3f5f9;
+    --card: #fff;
+    --raised: #e8ecf3;
+    --line: #bcc5d3;
+    --text: #111827;
+    --second: #4b5565;
+    --muted: #606a7b;
+    --accent: #a34700;
+    --paper: #ffc94a;
+    --paper-ink: #17181a;
+    --paper-second: #4d3c0c;
+    --dot: rgb(38 50 77 / .85);
+    --dot-dim: rgb(38 50 77 / .6);
+    color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    background: var(--page);
+    color: var(--text);
+    font: 400 16px/24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.page { position: relative; display: flex; flex-direction: column; height: 100vh; min-height: 720px; max-width: 1248px; margin: 0 auto; padding: 0 24px; }
+
+/* Шапка */
+.top { display: flex; align-items: center; gap: 12px; padding: 32px 0; }
+h1 { flex: 1; margin: 0; font-size: 36px; line-height: 40px; font-weight: 500; letter-spacing: -.01em; }
+.theme { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 8px; color: var(--second); transition: color .15s var(--ease), background-color .15s var(--ease); }
+.theme:hover { color: var(--text); background: var(--raised); }
+[data-theme="light"] .sun, :root:not([data-theme="light"]) .moon { display: none; }
+.langs { display: flex; gap: 4px; }
+.langs button { height: 36px; padding: 0 12px; border-radius: 8px; color: var(--muted); font-size: 14px; transition: color .15s var(--ease), background-color .15s var(--ease); }
+.langs button:hover { color: var(--text); }
+.langs button[aria-pressed="true"] { color: var(--text); background: var(--raised); }
+
+/* Форма */
+.form { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.field { position: relative; }
+.field[data-field="to"] { border-left: 1px solid var(--line); }
+.field label { position: absolute; top: 12px; left: 24px; font-size: 14px; line-height: 20px; color: var(--muted); pointer-events: none; }
+.field input { width: 100%; height: 80px; padding: 28px 104px 4px 24px; border: 0; border-radius: 15px; background: none; font: inherit; font-size: 20px; color: inherit; caret-color: var(--accent); text-overflow: ellipsis; }
+.field[data-field="to"] input { padding-left: 40px; }
+.field[data-field="to"] label { left: 40px; }
+.field input:focus { outline: 2px solid var(--accent); outline-offset: -2px; }
+.badge { position: absolute; right: 40px; top: 28px; font: 500 20px/24px var(--mono); color: var(--accent); }
+
+.swap { position: absolute; z-index: 1; left: 50%; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin: -22px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--raised); color: var(--second); transition: color .15s var(--ease), transform .1s var(--ease); }
+.swap:hover { color: var(--text); }
+.swap:active { transform: scale(.95); }
+
+/* Подсказки */
+[role="listbox"], .message { position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 3; margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; animation: rise .16s var(--ease); }
+[role="listbox"] { padding: 8px; list-style: none; max-height: min(400px, calc(100vh - 264px)); min-height: 136px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--raised) transparent; }
+[role="listbox"]:has(> :only-child) { min-height: 0; }
+.message { padding: 20px 24px; color: var(--second); }
+
+[role="option"] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; min-height: 56px; padding: 4px 16px; border-radius: 8px; cursor: pointer; }
+[role="option"][aria-selected="true"] { background: var(--raised); }
+[role="option"] .place { overflow-wrap: anywhere; }
+[role="option"] .detail { grid-column: 1; font-size: 14px; line-height: 20px; color: var(--second); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[role="option"] .code { grid-column: 2; grid-row: 1 / span 2; font: 500 16px/24px var(--mono); color: var(--second); }
+[role="option"][aria-selected="true"] .code { color: var(--accent); }
+mark { background: none; color: var(--accent); }
+
+/* Примеры */
+.examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 8px 0 0; padding-left: 24px; font-size: 14px; color: var(--muted); }
+.examples button { height: 36px; padding: 0; color: var(--second); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: color .15s var(--ease); }
+.examples button:hover { color: var(--text); }
+
+/* Карта: холст во всю ширину окна, сама карта вписывается в .map */
+.map { position: relative; flex: 1; min-height: 0; margin-bottom: 24px; }
+.map canvas { position: absolute; z-index: -1; left: 50%; bottom: -24px; width: 100vw; height: calc(100% + 24px); margin-left: -50vw; }
+
+/* Днём у карты есть рамка: точки на светлом фоне сами границ не дают. */
+[data-theme="light"] .map { margin-top: 8px; border: 1px solid var(--line); border-radius: 16px; }
+[data-theme="light"] .map canvas { inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 15px; background: var(--card); }
+[data-theme="light"] .langs, [data-theme="light"] .theme { border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+[data-theme="light"] .langs { padding: 3px; }
+[data-theme="light"] .theme { width: 44px; height: 44px; }
+[data-theme="light"] .tag { left: 16px; bottom: 16px; }
+[data-theme="light"] .tag::before { background: var(--card); }
+[data-theme="light"] [role="listbox"], [data-theme="light"] .message { box-shadow: 0 8px 24px rgb(17 24 39 / .12); }
+
+/* Багажная бирка */
+.tag { position: absolute; left: 0; bottom: 0; width: 264px; padding: 44px 24px 20px; border-radius: 24px 24px 12px 12px; background: var(--paper); color: var(--paper-ink); font-size: 14px; line-height: 20px; animation: rise .24s var(--ease); }
+.tag::before { content: ""; position: absolute; top: 16px; left: 50%; width: 48px; height: 12px; margin-left: -24px; border-radius: 6px; background: var(--page); }
+.tag-line { display: flex; gap: 8px; }
+.tag-code { font-family: var(--mono); font-weight: 600; }
+.tag-city { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag-time { color: var(--paper-second); font-variant-numeric: tabular-nums; }
+.tag-main { display: block; margin: 8px 0; font-size: 72px; line-height: 72px; letter-spacing: -.03em; }
+.tag-distance { margin: 12px 0 0; padding-top: 12px; border-top: 1px dashed rgb(31 27 22 / .35); font-variant-numeric: tabular-nums; }
+.tag-distance:empty { display: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+
+@media (max-width: 760px) {
+    .page { height: auto; min-height: 100vh; padding: 0 16px; }
+    .langs button { height: 44px; }
+    .top { flex-wrap: wrap; justify-content: space-between; padding: 12px 0 20px; }
+    h1 { order: 1; flex: 0 0 100%; font-size: 32px; }
+    .theme { width: 44px; height: 44px; }
+    .form { grid-template-columns: 1fr; }
+    .field[data-field="to"] { border-left: 0; border-top: 1px solid var(--line); }
+    .field input, .field[data-field="to"] input { height: 72px; padding: 28px 136px 4px 20px; font-size: 18px; }
+    .field label, .field[data-field="to"] label { left: 20px; top: 8px; }
+    .badge { right: 76px; top: 24px; font-size: 18px; }
+    .swap { left: auto; right: 16px; margin: -22px 0 0; }
+    [role="listbox"] { max-height: 400px; }
+    .examples { padding-left: 4px; }
+    .examples button { height: 44px; }
+    .map { display: flex; flex-direction: column; align-items: center; min-height: 280px; padding-top: 256px; }
+    .map canvas { left: -16px; top: 0; bottom: auto; width: 100vw; height: 256px; margin: 0; }
+    .tag { position: relative; }
+    [data-theme="light"] .map canvas { height: 256px; }
+    [data-theme="light"] .tag { left: 0; bottom: 0; }
+    .tag { width: 100%; max-width: 320px; margin-bottom: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before { animation: none !important; transition: none !important; }
+}

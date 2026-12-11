@@ -1,0 +1,75 @@
+x-app: &app
+  build: .
+  image: airport-search
+
+x-env: &env
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:-}
+  LOG_CHANNEL: stderr
+  CACHE_STORE: array
+  SESSION_DRIVER: array
+  OCTANE_WORKERS: ${OCTANE_WORKERS:-}
+  AIRPORTS_CACHE_SIZE: ${AIRPORTS_CACHE_SIZE:-2000}
+  MEILISEARCH_URL: http://meilisearch:7700
+  MEILISEARCH_KEY: &key ${MEILI_MASTER_KEY:-local-development-key}
+
+services:
+  app:
+    <<: *app
+    ports:
+      - "${PORT:-8000}:8000"
+    environment: *env
+    depends_on:
+      import:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Загружает справочник и завершается. Если файл не менялся, сразу выходит.
+  # Свой файл: AIRPORTS_FILE=/путь/к/airports.json docker compose up -d
+  import:
+    <<: *app
+    command: php artisan airports:import --if-changed
+    environment: *env
+    volumes:
+      - ${AIRPORTS_FILE:-./database/data/airports.json}:/app/database/data/airports.json:ro
+    depends_on:
+      meilisearch:
+        condition: service_healthy
+
+  # Порт наружу не открыт: обращается к нему только app.
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.1
+    environment:
+      MEILI_ENV: production
+      MEILI_MASTER_KEY: *key
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_LOG_LEVEL: WARN
+    volumes:
+      - meilisearch:/meili_data
+    healthcheck:
+      test: curl -fsS http://127.0.0.1:7700/health
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    restart: unless-stopped
+
+  # Для php artisan test: отдельный, пустой, без диска. Рабочие данные тесты не трогают.
+  meilisearch-test:
+    profiles: [test]
+    image: getmeili/meilisearch:v1.60.1
+    ports:
+      - "127.0.0.1:7701:7700"
+    environment:
+      MEILI_MASTER_KEY: only-for-local-tests
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_LOG_LEVEL: WARN
+    tmpfs:
+      - /meili_data
+    healthcheck:
+      test: curl -fsS http://127.0.0.1:7700/health
+      interval: 1s
+      retries: 30
+
+volumes:
+  meilisearch:
